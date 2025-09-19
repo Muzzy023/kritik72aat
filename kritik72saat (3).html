@@ -1,0 +1,177 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kritik 72 Saat - Hayatta Kalma</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #e0f7fa;
+      margin: 0;
+      padding: 2rem;
+    }
+    .container {
+      max-width: 600px;
+      margin: auto;
+      background: white;
+      padding: 2rem;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    h1 {
+      color: #00796b;
+    }
+    .status {
+      margin-bottom: 1rem;
+    }
+    .actions button {
+      margin: 0.5rem;
+      padding: 0.5rem 1rem;
+      background-color: #00796b;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .actions button:disabled {
+      background-color: #ccc;
+    }
+    .log {
+      margin-top: 1rem;
+      background: #f1f8e9;
+      padding: 1rem;
+      border-radius: 8px;
+      min-height: 100px;
+    }
+    .end-screen {
+      margin-top: 2rem;
+      padding: 2rem;
+      background: #fff8e1;
+      border-radius: 10px;
+      text-align: center;
+      display: none;
+    }
+    @media screen and (max-width: 600px) {
+      .container {
+        padding: 1rem;
+      }
+      .actions button {
+        width: 100%;
+        margin-bottom: 0.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>72 Saatlik Hayatta Kalma</h1>
+    <div class="status">
+      <p>Su: <span id="water">3</span> birim | Yiyecek: <span id="food">3</span> birim | Enerji: <span id="energy">3</span> birim</p>
+      <p>Kalan Saat: <span id="hours">72</span></p>
+    </div>
+    <div class="actions">
+      <button onclick="act('drink')">Su İç</button>
+      <button onclick="act('eat')">Yemek Ye</button>
+      <button onclick="act('search')">Malzeme Ara</button>
+      <button onclick="act('rest')">Dinlen</button>
+    </div>
+    <div class="log" id="log"></div>
+    <div class="end-screen" id="endScreen"></div>
+  </div>
+
+  <audio id="alertSound" src="https://www.myinstants.com/media/sounds/error.mp3"></audio>
+  <audio id="successSound" src="https://www.myinstants.com/media/sounds/success.mp3"></audio>
+
+  <script>
+    let water = 3, food = 3, energy = 3, hours = 72;
+    const log = document.getElementById("log");
+    const alertSound = document.getElementById("alertSound");
+    const successSound = document.getElementById("successSound");
+    const endScreen = document.getElementById("endScreen");
+
+    function updateDisplay() {
+      document.getElementById("water").textContent = water;
+      document.getElementById("food").textContent = food;
+      document.getElementById("energy").textContent = energy;
+      document.getElementById("hours").textContent = hours;
+    }
+
+    function logMessage(msg) {
+      log.innerHTML = `<p>${msg}</p>` + log.innerHTML;
+    }
+
+    function endGame(success) {
+      const msg = success ? "Tebrikler! 72 saati başarıyla atlattın." : "Maalesef hayatta kalamadın.";
+      const color = success ? "#c8e6c9" : "#ffcdd2";
+      endScreen.innerHTML = `<h2>${msg}</h2><p>Oyun sona erdi.</p><button onclick="window.location.href='index.html'">Başa Dön</button>`;
+      endScreen.style.backgroundColor = color;
+      endScreen.style.display = "block";
+      document.querySelectorAll(".actions button").forEach(btn => btn.disabled = true);
+    }
+
+    function act(action) {
+      if (hours <= 0) return;
+      switch(action) {
+        case 'drink':
+          if (water > 0) {
+            water--;
+            energy++;
+            logMessage("Su içtin, enerjin arttı.");
+            successSound.play();
+          } else {
+            logMessage("Su yok!");
+            alertSound.play();
+          }
+          break;
+        case 'eat':
+          if (food > 0) {
+            food--;
+            energy++;
+            logMessage("Yemek yedin, enerjin arttı.");
+            successSound.play();
+          } else {
+            logMessage("Yiyecek yok!");
+            alertSound.play();
+          }
+          break;
+        case 'search':
+          const found = Math.random();
+          if (energy > 0) {
+            energy--;
+            if (found < 0.3) {
+              water++;
+              logMessage("Yeni bir su kaynağı buldun!");
+            } else if (found < 0.6) {
+              food++;
+              logMessage("Biraz konserve buldun!");
+            } else {
+              logMessage("Hiçbir şey bulamadın.");
+            }
+            successSound.play();
+          } else {
+            logMessage("Enerjin yok, arayamazsın!");
+            alertSound.play();
+          }
+          break;
+        case 'rest':
+          energy++;
+          logMessage("Biraz dinlendin, enerjin geri geldi.");
+          successSound.play();
+          break;
+      }
+
+      hours--;
+      updateDisplay();
+
+      if (hours === 0 || water < 0 || food < 0 || energy < 0) {
+        const survived = water >= 0 && food >= 0 && energy >= 0;
+        endGame(survived);
+      }
+    }
+
+    updateDisplay();
+  </script>
+</body>
+</html>
